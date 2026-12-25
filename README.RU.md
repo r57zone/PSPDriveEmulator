@@ -1,4 +1,4 @@
-﻿[![EN](https://user-images.githubusercontent.com/9499881/33184537-7be87e86-d096-11e7-89bb-f3286f752bc6.png)](https://github.com/r57zone/PSPDriveEmulator/) [English](README.md) | ![RU](https://user-images.githubusercontent.com/9499881/27683795-5b0fbac6-5cd8-11e7-929c-057833e01fb1.png) **Русский**
+﻿[![EN](https://user-images.githubusercontent.com/9499881/33184537-7be87e86-d096-11e7-89bb-f3286f752bc6.png)](https://github.com/r57zone/PSPDriveEmulator/) [English](https://github.com/r57zone/PSPDriveEmulator/) | ![RU](https://user-images.githubusercontent.com/9499881/27683795-5b0fbac6-5cd8-11e7-929c-057833e01fb1.png) **Русский**
 
 # PSP Drive Emulator
 Эмулятор USB DVD-привода для PSP. Подключайте ISO-образы с карты памяти Memory Stick и используйте PSP в качестве виртуального DVD-ROM на компьютере.
@@ -15,8 +15,9 @@
 [![Скриншот](https://github.com/user-attachments/assets/b78412b9-c1c6-4a34-853e-5517e0920f7b)](https://github.com/user-attachments/assets/3d4db54d-9025-47c7-9e1f-e5a94857db80)
 
 ## Загрузка
->Поддерживается PSP с кастомной прошивкой<br>
-**[Загрузить](https://github.com/r57zone/PSPDriveEmulator/releases)**<br>
+>Требуется PSP с кастомной прошивкой
+
+**[Загрузить](https://github.com/r57zone/PSPDriveEmulator/releases)**
 
 ## Сборка
 С [PSPSDK](https://github.com/pspdev/pspdev): `make` (результат в `dist/`), `make test` (тесты на компьютере). Утилита для Windows:

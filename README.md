@@ -16,8 +16,9 @@ Copy your ISO images to the `ISO_IMAGES` folder, select an image in the applicat
 [![Screenshots](https://github.com/user-attachments/assets/b78412b9-c1c6-4a34-853e-5517e0920f7b)](https://github.com/user-attachments/assets/3d4db54d-9025-47c7-9e1f-e5a94857db80)
 
 ## Download
->Supports PSP with custom firmware<br>
-**[Download](https://github.com/r57zone/PSPDriveEmulator/releases)**<br>
+>Requires a PSP with custom firmware (CFW).
+
+**[Download](https://github.com/r57zone/PSPDriveEmulator/releases)**
 
 ## Building
 Using [PSPSDK](https://github.com/pspdev/pspdev): run `make` (output is placed in `dist/`) or `make test` (runs tests on your computer).
