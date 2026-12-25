@@ -29,6 +29,10 @@ Windows utility build command:
 
 USB descriptor configuration is based on usbhostfs from PSPLINK. See driver/LICENSE-PSPLINK.txt.
 
+## Limitations
+- Read-only, single data track, 2048-byte sectors.
+- The drive always reports itself as a single-layer DVD, even for dual-layer images and CD-sized images.
+
 ## Credits
 - [Claude AI](https://claude.ai) — for development assistance.
 - [Gemini](https://gemini.google.com/) — for icon.
