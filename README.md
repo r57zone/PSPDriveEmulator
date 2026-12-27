@@ -2,7 +2,7 @@
 [![RU](https://user-images.githubusercontent.com/9499881/27683795-5b0fbac6-5cd8-11e7-929c-057833e01fb1.png)](README.RU.md) [Русский](README.RU.md)
 
 # PSP Drive Emulator
-A USB DVD drive emulator for the PSP. Mount ISO images stored on your Memory Stick and use your PSP as a virtual DVD-ROM drive on your computer.
+USB DVD drive emulator for PC, using a PSP. Mount ISO images stored on your Memory Stick and use your PSP as a virtual DVD-ROM drive on your computer.
 
 
 
