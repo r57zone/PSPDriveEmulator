@@ -12,9 +12,9 @@ static void put_le32(uint8_t *p, uint32_t v)
 }
 
 /*
- * Wichtig: Ein Paket, das kuerzer als 512 Bytes ist, beendet fuer den PC die
- * Datenphase. Jede Uebertragung vor der letzten muss deshalb BOT_CHUNK bzw.
- * ein Vielfaches von 512 lang sein.
+ * Important: for the PC, a packet shorter than 512 bytes ends the data
+ * phase. Every transfer before the last one must therefore be BOT_CHUNK
+ * or a multiple of 512 bytes long.
  */
 static int data_in(BotIo *io, ScsiDrive *drive, const ScsiResult *r,
         uint32_t expected, uint32_t *useful, int *status)
@@ -29,7 +29,7 @@ static int data_in(BotIo *io, ScsiDrive *drive, const ScsiResult *r,
             uint32_t bytes = sectors * SCSI_SECTOR_SIZE;
             uint32_t n = bytes > expected - sent ? expected - sent : bytes;
             if (io->read(lba, io->data, bytes) < 0) {
-                scsi_set_sense(drive, 3, 0x11, 0);      /* Lesefehler */
+                scsi_set_sense(drive, 3, 0x11, 0);      /* read error */
                 *status = 1;
                 io->read_errors++;
                 break;
@@ -43,10 +43,10 @@ static int data_in(BotIo *io, ScsiDrive *drive, const ScsiResult *r,
             left -= sectors;
         }
         if (*status == 0 && (uint64_t)r->count * SCSI_SECTOR_SIZE > expected)
-            *status = 2;                                /* Phasenfehler */
+            *status = 2;                                /* phase error */
     }
 
-    /* Kurze Antworten und Fehlerfaelle: in einem Stueck mit Nullen auffuellen */
+    /* Short replies and errors: pad with zeros in one piece */
     while (sent < expected) {
         uint32_t n = expected - sent > BOT_CHUNK ? BOT_CHUNK : expected - sent;
         memset(io->data, 0, n);
@@ -73,7 +73,7 @@ int bot_command(BotIo *io, ScsiDrive *drive)
     if (n < 0)
         return -1;
     if (n != 31 || le32(io->cbw) != 0x43425355)
-        return 0;                                   /* kein gueltiger CBW */
+        return 0;                                   /* not a valid CBW */
 
     tag = le32(io->cbw + 4);
     expected = le32(io->cbw + 8);
@@ -87,7 +87,7 @@ int bot_command(BotIo *io, ScsiDrive *drive)
         if (data_in(io, drive, &r, expected, &useful, &status) < 0)
             return -1;
     } else {
-        /* Daten vom PC werden nicht gebraucht, aber abgeholt */
+        /* data from the PC is not needed, but has to be received */
         uint32_t left = expected;
         while (left) {
             n = io->recv(io->data, left > BOT_CHUNK ? BOT_CHUNK : left);

@@ -1,4 +1,4 @@
-/* Test des SCSI-Befehlssatzes auf dem PC: make test */
+/* Test of the SCSI command set on the PC: make test */
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -45,11 +45,11 @@ int main(void)
 
     cmd(10, 0x28, 0, 0, 0, 0, 16, 0, 0, 32, 0);
     assert(r.ok && r.lba == 16 && r.count == 32);
-    cmd(10, 0x28, 0, 0x00, 0x0F, 0x42, 0x3F, 0, 0, 1, 0);        /* letzter Sektor */
+    cmd(10, 0x28, 0, 0x00, 0x0F, 0x42, 0x3F, 0, 0, 1, 0);        /* last sector */
     assert(r.ok && r.count == 1);
-    cmd(10, 0x28, 0, 0x00, 0x0F, 0x42, 0x40, 0, 0, 1, 0);        /* dahinter */
+    cmd(10, 0x28, 0, 0x00, 0x0F, 0x42, 0x40, 0, 0, 1, 0);        /* beyond it */
     assert(!r.ok && r.count == 0 && d.key == 5 && d.asc == 0x21);
-    cmd(12, 0xA8, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF);  /* Ueberlauf */
+    cmd(12, 0xA8, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF);  /* overflow */
     assert(!r.ok);
     cmd(5, 0x03, 0, 0, 0, 18);
     assert(r.length == 18 && b[2] == 5 && b[12] == 0x21 && d.key == 0);
@@ -61,7 +61,7 @@ int main(void)
     cmd(10, 0x43, 2, 2, 0, 0, 0, 1, 0x10, 0, 0);                 /* Full TOC */
     assert(r.length == 48 && b[4 + 3] == 0xA0 && b[37 + 3] == 0x01);
 
-    cmd(10, 0x46, 0, 0, 0, 0, 0, 0, 0x10, 0, 0);                 /* Konfiguration */
+    cmd(10, 0x46, 0, 0, 0, 0, 0, 0, 0x10, 0, 0);                 /* configuration */
     assert(r.ok && be32(b) == r.length - 4 && b[7] == 0x10);
     cmd(10, 0x46, 2, 0, 0x10, 0, 0, 0, 0x10, 0, 0);
     assert(r.length == 20 && b[9] == 0x10);
@@ -79,24 +79,24 @@ int main(void)
     cmd(6, 0x1A, 0, 0x3F, 0, 0xFF, 0);
     assert(r.length == 32 && b[0] == 31);
 
-    cmd(5, 0x1E, 0, 0, 0, 1);                                    /* Sperren */
+    cmd(5, 0x1E, 0, 0, 0, 1);                                    /* lock */
     cmd(5, 0x1B, 0, 0, 0, 2);
     assert(!r.ok && d.present && d.asc == 0x53);
     cmd(5, 0x1E, 0, 0, 0, 0);
-    cmd(5, 0x1B, 0, 0, 0, 2);                                    /* Auswerfen */
+    cmd(5, 0x1B, 0, 0, 0, 2);                                    /* eject */
     assert(r.ok && !d.present);
     cmd(1, 0x00);
     assert(!r.ok && d.key == 2 && d.asc == 0x3A);
     cmd(10, 0x28, 0, 0, 0, 0, 0, 0, 0, 1, 0);
     assert(!r.ok && r.count == 0);
-    cmd(5, 0x1B, 0, 0, 0, 3);                                    /* Einlegen */
+    cmd(5, 0x1B, 0, 0, 0, 3);                                    /* load */
     cmd(1, 0x00);
     assert(r.ok);
 
     cmd(1, 0xFF);
     assert(!r.ok && d.asc == 0x20);
 
-    /* Zufaellige Befehle: keine Speicherfehler */
+    /* Random commands: no memory errors */
     srand(1);
     for (i = 0; i < 2000000; i++) {
         uint8_t cdb[16];
@@ -107,6 +107,6 @@ int main(void)
         assert(!r.count || (r.lba <= d.sectors && r.count <= d.sectors - r.lba));
     }
     free(b);
-    puts("Alle Tests bestanden.");
+    puts("All tests passed.");
     return 0;
 }

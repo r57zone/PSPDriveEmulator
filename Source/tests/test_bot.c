@@ -1,4 +1,4 @@
-/* Test des Bulk-Only Transports: simuliert den PC samt USB-Paketgrenzen */
+/* Test of the Bulk-Only Transport: simulates the PC including USB packet boundaries */
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -16,7 +16,7 @@ static int pc_recv(void *p, int size)
     return 31;
 }
 
-/* Verhaelt sich wie ein Host: ein kurzes Paket beendet die Datenphase */
+/* Behaves like a host: a short packet ends the data phase */
 static int pc_send(void *p, int size)
 {
     if (!data_done && got < expected) {
@@ -50,7 +50,7 @@ static void run(uint32_t len, const uint8_t *cdb, int status, uint32_t residue)
 {
     memset(pc_cbw, 0, sizeof(pc_cbw));
     memcpy(pc_cbw, "USBC\1\2\3\4", 8);
-    memcpy(pc_cbw + 8, &len, 4);            /* Testrechner ist little endian */
+    memcpy(pc_cbw + 8, &len, 4);            /* the test machine is little endian */
     pc_cbw[12] = 0x80;
     pc_cbw[14] = 10;
     memcpy(pc_cbw + 15, cdb, 16);
@@ -59,7 +59,7 @@ static void run(uint32_t len, const uint8_t *cdb, int status, uint32_t residue)
     memset(pc_data, 0xEE, sizeof(pc_data));
 
     assert(bot_command(&io, &drive) == 0);
-    assert(got == expected);                /* PC bekommt genau die Datenmenge */
+    assert(got == expected);                /* the PC gets exactly the amount of data */
     assert(have_csw && !memcmp(pc_csw, "USBS\1\2\3\4", 8));
     assert(!memcmp(pc_csw + 8, &residue, 4));
     assert(pc_csw[12] == status);
@@ -85,6 +85,6 @@ int main(void)
     fail_read = 1;
     run(100 * 2048, read100, 1, 100 * 2048);
     assert(drive.key == 3);
-    puts("BOT-Tests bestanden.");
+    puts("BOT tests passed.");
     return 0;
 }

@@ -34,7 +34,7 @@ static void reply_len(ScsiResult *r, uint32_t len, uint32_t alloc)
     r->length = len < alloc ? len : alloc;
 }
 
-/* Adresse als LBA oder als Minute/Sekunde/Frame */
+/* Address as LBA or as minute/second/frame */
 static void put_addr(uint8_t *p, uint32_t lba, int msf)
 {
     if (msf) {
@@ -71,8 +71,8 @@ static void do_inquiry(ScsiDrive *d, const uint8_t *cdb, int lun, uint8_t *b, Sc
         return;
     }
 
-    b[0] = lun ? 0x7F : 0x05;               /* CD/DVD-Laufwerk */
-    b[1] = 0x80;                            /* Wechselmedium */
+    b[0] = lun ? 0x7F : 0x05;               /* CD/DVD drive */
+    b[1] = 0x80;                            /* removable medium */
     b[2] = 0x05;
     b[3] = 0x02;
     b[4] = 31;
@@ -86,20 +86,20 @@ static uint32_t mode_pages(uint8_t page, uint8_t *p)
 {
     uint32_t n = 0;
 
-    if (page == 0x01 || page == 0x3F) {     /* Fehlerbehandlung */
+    if (page == 0x01 || page == 0x3F) {     /* error recovery */
         p[n] = 0x01;
         p[n + 1] = 0x06;
         p[n + 3] = 3;
         n += 8;
     }
-    if (page == 0x2A || page == 0x3F) {     /* Faehigkeiten */
+    if (page == 0x2A || page == 0x3F) {     /* capabilities */
         uint8_t *q = p + n;
         q[0] = 0x2A;
         q[1] = 0x12;
-        q[2] = 0x0B;                        /* liest CD-R, CD-RW, DVD-ROM */
+        q[2] = 0x0B;                        /* reads CD-R, CD-RW, DVD-ROM */
         q[4] = 0x70;
-        q[6] = 0x29;                        /* Schublade, sperrbar, auswerfbar */
-        put16(q + 8, 5540);                 /* maximale Lesegeschwindigkeit */
+        q[6] = 0x29;                        /* tray, lockable, ejectable */
+        put16(q + 8, 5540);                 /* maximum read speed */
         put16(q + 12, 512);
         put16(q + 14, 5540);
         n += 20;
@@ -135,7 +135,7 @@ static void do_read_toc(ScsiDrive *d, const uint8_t *cdb, uint8_t *b, ScsiResult
     uint32_t n = 4;
 
     if (!format)
-        format = cdb[9] >> 6;               /* aeltere Schreibweise */
+        format = cdb[9] >> 6;               /* older encoding */
 
     b[2] = 1;
     b[3] = 1;
@@ -159,7 +159,7 @@ static void do_read_toc(ScsiDrive *d, const uint8_t *cdb, uint8_t *b, ScsiResult
         b[n + 2] = 1;
         put_addr(b + n + 4, 0, msf);
         n += 8;
-    } else if (format == 2) {               /* Full TOC, immer in MSF */
+    } else if (format == 2) {               /* Full TOC, always in MSF */
         static const uint8_t points[4] = { 0xA0, 0xA1, 0xA2, 0x01 };
         uint8_t addr[4];
         int i;
@@ -169,7 +169,7 @@ static void do_read_toc(ScsiDrive *d, const uint8_t *cdb, uint8_t *b, ScsiResult
             e[1] = 0x14;
             e[3] = points[i];
             if (i < 2) {
-                e[8] = 1;                   /* erster bzw. letzter Track */
+                e[8] = 1;                   /* first or last track */
             } else {
                 put_addr(addr, i == 2 ? d->sectors : 0, 1);
                 memcpy(e + 8, addr + 1, 3);
@@ -183,7 +183,7 @@ static void do_read_toc(ScsiDrive *d, const uint8_t *cdb, uint8_t *b, ScsiResult
     reply_len(r, n, alloc);
 }
 
-/* Ein Feature-Deskriptor fuer GET CONFIGURATION */
+/* A feature descriptor for GET CONFIGURATION */
 typedef struct Feature {
     uint16_t code;
     uint8_t flags, len;
@@ -191,10 +191,10 @@ typedef struct Feature {
 } Feature;
 
 static const Feature features[] = {
-    { 0x0000, 0x03, 8, { 0x00, 0x10, 0x01, 0x00, 0x00, 0x08, 0x00, 0x00 } }, /* Profile: DVD-ROM aktiv */
+    { 0x0000, 0x03, 8, { 0x00, 0x10, 0x01, 0x00, 0x00, 0x08, 0x00, 0x00 } }, /* Profile: DVD-ROM active */
     { 0x0001, 0x0B, 8, { 0x00, 0x00, 0x00, 0x08, 0x01, 0x00, 0x00, 0x00 } }, /* Core, USB */
     { 0x0002, 0x07, 4, { 0x02 } },                                           /* Morphing */
-    { 0x0003, 0x03, 4, { 0x29 } },                                           /* Wechselmedium */
+    { 0x0003, 0x03, 4, { 0x29 } },                                           /* removable medium */
     { 0x0010, 0x01, 8, { 0x00, 0x00, 0x08, 0x00, 0x00, 0x10, 0x01, 0x00 } }, /* Random Readable */
     { 0x001F, 0x09, 4, { 0x00 } },                                           /* DVD Read */
 };
@@ -215,7 +215,7 @@ static void do_get_configuration(ScsiDrive *d, const uint8_t *cdb, uint8_t *b, S
         b[n + 3] = f->len;
         memcpy(b + n + 4, f->data, f->len);
         if (f->code == 0 && !d->present)
-            b[n + 6] = 0;                    /* kein Profil aktiv */
+            b[n + 6] = 0;                    /* no active profile */
         n += 4 + f->len;
     }
     put32(b, n - 4);
@@ -225,11 +225,11 @@ static void do_get_configuration(ScsiDrive *d, const uint8_t *cdb, uint8_t *b, S
 
 static void do_event_status(ScsiDrive *d, const uint8_t *cdb, uint8_t *b, ScsiResult *r)
 {
-    if (!(cdb[1] & 1)) {                    /* nur Abfragebetrieb */
+    if (!(cdb[1] & 1)) {                    /* polling mode only */
         fail(d, r, 5, 0x24, 0);
         return;
     }
-    b[3] = 0x10;                            /* unterstuetzt: Media */
+    b[3] = 0x10;                            /* supported: Media */
     if (cdb[4] & 0x10) {
         uint32_t alloc = be16(cdb + 7);
         put16(b, 6);
@@ -251,7 +251,7 @@ static void do_dvd_structure(ScsiDrive *d, const uint8_t *cdb, uint8_t *b, ScsiR
     uint32_t alloc = be16(cdb + 8);
 
     switch (cdb[7]) {
-    case 0x00:                              /* physikalisches Format */
+    case 0x00:                              /* physical format */
         put16(b, 2050);
         b[4] = 0x01;
         b[5] = 0x0F;
@@ -260,11 +260,11 @@ static void do_dvd_structure(ScsiDrive *d, const uint8_t *cdb, uint8_t *b, ScsiR
         put32(b + 12, 0x30000 + d->sectors - 1);
         reply_len(r, 2052, alloc);
         break;
-    case 0x01:                              /* Kopierschutz: keiner */
+    case 0x01:                              /* copy protection: none */
         put16(b, 6);
         reply_len(r, 8, alloc);
         break;
-    case 0x04:                              /* Herstellerdaten: leer */
+    case 0x04:                              /* manufacturing data: empty */
         put16(b, 2050);
         reply_len(r, 2052, alloc);
         break;
@@ -398,7 +398,7 @@ void scsi_execute(ScsiDrive *d, const uint8_t cdb[16], int lun, uint8_t *b, Scsi
     case 0xBD:                              /* MECHANISM STATUS */
         reply_len(r, 8, be16(cdb + 8));
         break;
-    case 0xBE:                              /* READ CD gilt nicht fuer DVD */
+    case 0xBE:                              /* READ CD does not apply to DVD */
         fail(d, r, 5, 0x64, 0);
         break;
     default:

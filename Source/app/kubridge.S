@@ -1,4 +1,4 @@
-/* Import aus der KUBridge-Bibliothek der PRO-CFW: Kernel-Module laden */
+/* Import from the KUBridge library of PRO CFW: load kernel modules */
 	.set noreorder
 #include "pspimport.s"
 

@@ -1,4 +1,4 @@
-# Baut Treiber und Programm und legt den Ordner fuer den Memory Stick an
+# Builds driver and application and creates the folder for the Memory Stick
 all:
 	$(MAKE) -C driver
 	$(MAKE) -C app

@@ -3,7 +3,7 @@
 
 #define SECTOR 2048
 
-/* Setzt die Endung .001, .002, ... fuer den Teil index (ab 0) */
+/* Sets the extension .001, .002, ... for part index (from 0) */
 static void part_path(Image *img, int index)
 {
     char *digits;
@@ -60,7 +60,7 @@ int image_read(Image *img, uint32_t lba, void *data, int bytes)
                 img->fail_code = ret;
                 return -1;
             }
-            /* z. B. nach dem Ruhezustand: kurz warten, Datei neu oeffnen */
+            /* e.g. after sleep mode: wait briefly, reopen the file */
             if (img->fd >= 0)
                 img->fs->close(img->fd);
             img->fd = -1;
@@ -95,7 +95,7 @@ int image_open(Image *img, const ImageFs *fs, const char *path)
         if (select_part(img, i) < 0)
             break;
         size = fs->size(img->fd);
-        /* alle Teile vor dem letzten muessen aus ganzen Sektoren bestehen */
+        /* all parts before the last one must consist of whole sectors */
         if (size <= 0 || (i && img->start[i] % SECTOR)) {
             image_close(img);
             return IMAGE_ERR_SIZE;
@@ -109,14 +109,14 @@ int image_open(Image *img, const ImageFs *fs, const char *path)
     if (img->parts)
         img->parts = i;
     img->sectors = (uint32_t)(img->start[i] / SECTOR);
-    if (img->sectors < 17) {                /* kleiner als jedes ISO-Image */
+    if (img->sectors < 17) {                /* smaller than any ISO image */
         image_close(img);
         return IMAGE_ERR_SIZE;
     }
 
-    /* Fehlt ein Teil? Die ISO9660-Kennung nennt die Sollgroesse. */
+    /* Is a part missing? The ISO9660 descriptor states the expected size. */
     if (img->parts) {
-        /* statisch: der Kernel-Stack eines Syscalls ist klein */
+        /* static: the kernel stack of a syscall is small */
         static unsigned char pvd[SECTOR] __attribute__((aligned(64)));
         if (image_read(img, 16, pvd, SECTOR) == 0 && pvd[0] == 1
                 && !memcmp(pvd + 1, "CD001", 5)) {

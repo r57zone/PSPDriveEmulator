@@ -1,4 +1,4 @@
-/* Test geteilter Images mit Dateien im Speicher */
+/* Test of split images with files held in memory */
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -48,7 +48,7 @@ static void layout(int count, const int *sectors)
     }
 }
 
-/* Zwei Teile zu 4.000.000.000 Bytes: stimmen die 64-Bit-Positionen? */
+/* Two parts of 4,000,000,000 bytes: are the 64-bit positions right? */
 static int64_t big_pos;
 static int big_fd;
 static int b_open(const char *path) { return atoi(path + strlen(path) - 3) <= 2 ? atoi(path + strlen(path) - 3) : -1; }
@@ -78,7 +78,7 @@ int main(void)
         disc[i] = i * 7 + i / 2048;
     disc[16 * 2048] = 1;
     memcpy(disc + 16 * 2048 + 1, "CD001", 5);
-    memcpy(disc + 16 * 2048 + 80, "\x64\0\0\0", 4);      /* 100 Sektoren */
+    memcpy(disc + 16 * 2048 + 80, "\x64\0\0\0", 4);      /* 100 sectors */
 
     split = 1;
     layout(3, three);
@@ -92,12 +92,12 @@ int main(void)
     fail_next = 3;
     assert(image_read(&img, 39, out, 4096) == 0 && !memcmp(out, disc + 39 * 2048, 4096));
     assert(img.fail_code == 0);
-    fail_next = 6;                                       /* dauerhafter Fehler */
+    fail_next = 6;                                       /* permanent error */
     assert(image_read(&img, 50, out, 2048) == -1 && img.fail_lba == 50 && img.fail_code == -1);
     image_close(&img);
     assert(open_fds == 0);
 
-    layout(2, two);                                       /* letzter Teil fehlt */
+    layout(2, two);                                       /* last part is missing */
     assert(image_open(&img, &fs, "x.iso.001") == IMAGE_ERR_PARTS && open_fds == 0);
 
     split = 0;
@@ -107,6 +107,6 @@ int main(void)
     parts = 0;
     assert(image_open(&img, &fs, "x.iso") == IMAGE_ERR_OPEN && open_fds == 0);
     test_big();
-    puts("Image-Tests bestanden.");
+    puts("Image tests passed.");
     return 0;
 }

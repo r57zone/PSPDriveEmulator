@@ -1,10 +1,10 @@
-/* isosplit: teilt grosse ISO-Images fuer PSPDVD in .001, .002, ... */
+/* isosplit: splits large ISO images for PSP Drive Emulator into .001, .002, ... */
 #include <windows.h>
 #include <commdlg.h>
 #include <stdio.h>
 #include <wchar.h>
 
-#define PART_SIZE 4000000000ULL             /* = 1953125 ganze Sektoren */
+#define PART_SIZE 4000000000ULL             /* = 1953125 whole sectors */
 #define BUF_SIZE  (4 * 1024 * 1024)
 #define MAX_PARTS 32
 #define PATH_LEN  1024
@@ -56,7 +56,7 @@ static int split(const wchar_t *src, unsigned long long part_size)
         say(L"Image too large or path too long.\n");
         goto fail;
     }
-    /* nichts ueberschreiben, auch keine uebrig gebliebenen Teile */
+    /* overwrite nothing, including leftover parts */
     for (i = 1; i <= MAX_PARTS; i++) {
         part_name(name, src, i);
         if (GetFileAttributesW(name) != INVALID_FILE_ATTRIBUTES) {
@@ -130,7 +130,7 @@ int wmain(int argc, wchar_t **argv)
     int ret, interactive = argc < 2;
     DWORD list[2];
 
-    /* zweiter Parameter: Teilgroesse in MiB (hoechstens 4095) */
+    /* second argument: part size in MiB (at most 4095) */
     if (argc > 2) {
         unsigned long mib = wcstoul(argv[2], NULL, 10);
         if (!mib || mib > 4095) {
@@ -151,7 +151,7 @@ int wmain(int argc, wchar_t **argv)
         src = chosen;
     }
     ret = split(src, part_size);
-    /* Fenster offen halten bei Doppelklick oder Drag and Drop */
+    /* keep the window open after double click or drag and drop */
     if (interactive || GetConsoleProcessList(list, 2) == 1) {
         say(L"Press Enter ...");
         getwchar();

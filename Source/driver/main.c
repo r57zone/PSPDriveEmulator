@@ -1,7 +1,7 @@
 /*
- * PSPDVD Kernel-Modul: meldet die PSP als USB-DVD-Laufwerk (Bulk-Only Transport).
- * Aufbau der USB-Deskriptoren nach usbhostfs aus PSPLINK (BSD-Lizenz,
- * (c) 2006 James F), siehe LICENSE-PSPLINK.txt.
+ * PSPDVD kernel module: registers the PSP as a USB DVD drive (Bulk-Only Transport).
+ * USB descriptor setup follows usbhostfs from PSPLINK (BSD licence,
+ * (c) 2006 James F), see LICENSE-PSPLINK.txt.
  */
 #include <pspkernel.h>
 #include <pspsdk.h>
@@ -24,11 +24,11 @@ enum {
 };
 #define EV_ABORT (EV_ATTACH | EV_DETACH | EV_RESET | EV_STOP)
 
-/* --- Deskriptoren ---------------------------------------------------------- */
+/* --- Descriptors ----------------------------------------------------------- */
 
 #define DEVDESC { 18, 1, 0x200, 0, 0, 0, 64, 0, 0, 0x100, 0, 0, 0, 1 }
 #define CONFDESC { 9, 2, 9 + 9 + 2 * 7, 1, 1, 0, 0xC0, 0 }
-/* Klasse 8 = Mass Storage, 6 = SCSI, 0x50 = Bulk-Only */
+/* Class 8 = Mass Storage, 6 = SCSI, 0x50 = Bulk-Only */
 #define IFDESC { 9, 4, 0, 0, 2, 0x08, 0x06, 0x50, 0 }
 
 static struct DeviceDescriptor devdesc_hi = DEVDESC, devdesc_full = DEVDESC;
@@ -47,7 +47,7 @@ static struct UsbEndpoint endp[3] = { { 0, 0, 0 }, { 1, 0, 0 }, { 2, 0, 0 } };
 static struct UsbInterface intf = { 0xFFFFFFFF, 0, 1 };
 static struct UsbData usbdata[2] __attribute__((aligned(64)));
 
-/* --- Zustand --------------------------------------------------------------- */
+/* --- State ----------------------------------------------------------------- */
 
 static unsigned char cbw_buf[512]          __attribute__((aligned(64)));
 static unsigned char csw_buf[64]           __attribute__((aligned(64)));
@@ -63,7 +63,7 @@ static volatile int g_connected;
 static unsigned int g_errors;
 static int g_active;
 
-/* --- USB-Uebertragungen ---------------------------------------------------- */
+/* --- USB transfers --------------------------------------------------------- */
 
 static int in_done(struct UsbdDeviceReq *r, int a, int b)
 {
@@ -77,7 +77,7 @@ static int out_done(struct UsbdDeviceReq *r, int a, int b)
     return 0;
 }
 
-/* Wartet auf das Ende einer Anforderung. -1 bei Abbruch oder Fehler. */
+/* Waits for a request to finish. -1 on abort or error. */
 static int wait_req(struct UsbdDeviceReq *r, struct UsbEndpoint *ep, u32 done)
 {
     u32 bits = 0;
@@ -85,7 +85,7 @@ static int wait_req(struct UsbdDeviceReq *r, struct UsbEndpoint *ep, u32 done)
     if (sceKernelWaitEventFlag(g_event, done | EV_ABORT, PSP_EVENT_WAITOR, &bits, NULL) < 0)
         return -1;
     if (bits & EV_ABORT) {
-        /* auf den Rueckruf warten, bevor die Anforderung neu benutzt wird */
+        /* wait for the callback before the request is reused */
         SceUInt timeout = 100000;
         sceUsbbdReqCancelAll(ep);
         sceKernelWaitEventFlag(g_event, done, PSP_EVENT_WAITOR, &bits, &timeout);
@@ -112,7 +112,7 @@ static int usb_send(void *data, int size)
     return wait_req(&req_in, &endp[1], EV_IN_DONE) == size ? 0 : -1;
 }
 
-/* data muss auf 64 Byte ausgerichtet sein */
+/* data must be 64-byte aligned */
 static int usb_recv(void *data, int size)
 {
     int n;
@@ -156,7 +156,7 @@ static int fs_read_at(int fd, int64_t pos, void *data, int size)
     if (at != pos)
         return at < 0 ? (int)at : -1;
     got = sceIoRead(fd, data, size);
-    return got == size ? 0 : got < 0 ? got : -2;    /* -2: Datei zu kurz */
+    return got == size ? 0 : got < 0 ? got : -2;    /* -2: file too short */
 }
 
 static void fs_wait(void)
@@ -204,7 +204,7 @@ static int usb_thread(SceSize args, void *argp)
     return 0;
 }
 
-/* --- Rueckrufe des Bustreibers --------------------------------------------- */
+/* --- Callbacks of the bus driver ------------------------------------------- */
 
 static int ep0_done(struct UsbdDeviceReq *r, int a, int b)
 {
@@ -322,7 +322,7 @@ static struct UsbDriver g_driver = {
     0, usb_start, usb_stop, NULL
 };
 
-/* --- Exporte fuer die Oberflaeche ------------------------------------------ */
+/* --- Exports for the user interface ---------------------------------------- */
 
 static void stop_drive(void)
 {
@@ -393,7 +393,7 @@ int dvdGetStatus(DvdStatus *status)
 {
     u32 k1;
 
-    /* Zeiger aus dem User-Modus darf nicht in den Kernel zeigen */
+    /* a pointer from user mode must not point into the kernel */
     if (!status || ((u32)status & 0x80000000))
         return -1;
     k1 = pspSdkSetK1(0);
@@ -411,7 +411,7 @@ int dvdGetStatus(DvdStatus *status)
 int module_start(SceSize args, void *argp)
 {
     int ret = sceUsbbdRegister(&g_driver);
-    return ret < 0 ? 1 : 0;                 /* 1 = nicht resident bleiben */
+    return ret < 0 ? 1 : 0;                 /* 1 = do not stay resident */
 }
 
 int module_stop(SceSize args, void *argp)

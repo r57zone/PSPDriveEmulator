@@ -1,4 +1,4 @@
-/* PSP Drive Emulator: ISO-Image auswaehlen und als USB-DVD-Laufwerk bereitstellen */
+/* PSP Drive Emulator: select an ISO image and serve it as a USB DVD drive */
 #include <pspkernel.h>
 #include <pspdisplay.h>
 #include <pspctrl.h>
@@ -19,8 +19,8 @@ SceUID kuKernelLoadModule(const char *path, int flags, SceKernelLMOption *option
 #define ROWS UI_ROWS
 
 typedef struct Image {
-    char name[256];         /* Anzeige */
-    char file[256];         /* Datei bzw. erster Teil */
+    char name[256];         /* display name */
+    char file[256];         /* file or first part */
     unsigned int mb;
 } Image;
 
@@ -48,7 +48,7 @@ static int by_name(const void *a, const void *b)
     return strcasecmp(((const Image *)a)->name, ((const Image *)b)->name);
 }
 
-/* Groesse aller Teile eines geteilten Images (Pfad endet auf .001) */
+/* Size of all parts of a split image (path ends in .001) */
 static unsigned long long split_size(const char *first)
 {
     unsigned long long total = 0;
@@ -93,7 +93,7 @@ static void scan_images(void)
             snprintf(img->name, sizeof(img->name), "%s", entry.d_name);
             if (split) {
                 char path[320];
-                img->name[strlen(img->name) - 4] = '\0';     /* ".001" ausblenden */
+                img->name[strlen(img->name) - 4] = '\0';     /* hide ".001" */
                 snprintf(path, sizeof(path), "%s/%s", image_dir, entry.d_name);
                 size = split_size(path);
             }
@@ -105,9 +105,9 @@ static void scan_images(void)
     qsort(images, image_count, sizeof(Image), by_name);
 }
 
-/* Doppelpuffer: unsichtbar zeichnen, dann umschalten (kein Flackern) */
+/* Double buffering: draw off screen, then flip (no flicker) */
 #define VRAM        0x44000000
-#define BUFFER_SIZE 0x88000             /* 512 x 272 x 4 Byte */
+#define BUFFER_SIZE 0x88000             /* 512 x 272 x 4 bytes */
 #define STRIDE      512
 
 static int back = 1;
@@ -139,7 +139,7 @@ static void draw_list(int selected, int top, const char *message)
     present();
 }
 
-/* Liefert die neu gedrueckten Tasten */
+/* Returns the newly pressed buttons */
 static unsigned int pressed(void)
 {
     static unsigned int last = ~0u;
@@ -191,7 +191,7 @@ int main(int argc, char *argv[])
     sceDisplaySetMode(PSP_DISPLAY_MODE_LCD, UI_WIDTH, UI_HEIGHT);
     sceCtrlSetSamplingMode(PSP_CTRL_MODE_DIGITAL);
 
-    /* Treiber liegt neben der EBOOT.PBP; auf der PSP Go heisst der Speicher ef0: */
+    /* The driver sits next to EBOOT.PBP; on the PSP Go the storage is called ef0: */
     snprintf(module_path, sizeof(module_path), "%s", argc > 0 ? argv[0] : "");
     if (!strncmp(module_path, "ef0:", 4))
         memcpy(image_dir, "ef0:", 4);
